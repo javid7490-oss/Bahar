@@ -1,39 +1,279 @@
 <!DOCTYPE html>
-<html>
+<html lang="fa" dir="rtl">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>بهار</title>
+<style>
+  :root {
+    --bg1:#090d16; --bg2:#1e1b4b; --card:#1e293b; --card2:#0f172a;
+    --border:rgba(255,255,255,0.12); --accent:#ec4899; --accent2:#8b5cf6;
+    --ok:#10b981; --danger:#ef4444; --text:#f8fafc; --muted:#94a3b8;
+  }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Tahoma,sans-serif; }
+  body { margin:0; min-height:100vh; background:linear-gradient(160deg,var(--bg1),var(--bg2)); color:var(--text); padding:14px; display:flex; justify-content:center; }
+  .app { width:100%; max-width:520px; display:flex; flex-direction:column; gap:12px; }
+  header { background:rgba(30,41,59,0.92); border:1px solid var(--border); border-radius:18px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:1.15rem; }
+  header small { color:var(--muted); font-size:0.78rem; }
+  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .tab { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:9px 6px; font-size:0.82rem; font-weight:700; cursor:pointer; }
+  .tab.active { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; }
+  .card { background:rgba(30,41,59,0.9); border:1px solid var(--border); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .mic-wrap { display:flex; align-items:center; gap:12px; }
+  #micBtn { width:66px; height:66px; flex:0 0 66px; border-radius:50%; border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:1.7rem; cursor:pointer; }
+  #micBtn.listening { background:var(--danger); animation:pulse 1.1s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(239,68,68,0.65)} 100%{box-shadow:0 0 0 18px rgba(239,68,68,0)} }
+  .row { display:flex; gap:8px; }
+  input { width:100%; background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:11px 12px; font-size:0.94rem; outline:none; }
+  button.btn { border:0; border-radius:12px; padding:10px 14px; font-weight:700; color:#fff; cursor:pointer; background:var(--accent2); white-space:nowrap; }
+  button.ok { background:var(--ok); }
+  button.danger { background:var(--danger); }
+  button.ghost { background:rgba(255,255,255,0.08); }
+  .log { background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:10px; min-height:150px; max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .msg { padding:9px 12px; border-radius:12px; font-size:0.9rem; line-height:1.55; max-width:90%; word-break:break-word; }
+  .msg.user { background:#334155; align-self:flex-start; }
+  .msg.bot { background:rgba(236,72,153,0.16); border:1px solid rgba(244,114,182,0.35); align-self:flex-end; }
+  .msg a { color:#f9a8d4; font-weight:700; }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.88rem; }
+  .item:last-child { border-bottom:0; }
+  .actions { display:flex; gap:6px; flex-shrink:0; }
+  .actions button { padding:5px 9px; font-size:0.78rem; border-radius:8px; border:0; color:#fff; cursor:pointer; }
+  .hidden { display:none !important; }
+  .hint { color:var(--muted); font-size:0.8rem; line-height:1.5; }
+</style>
 </head>
 <body>
-<div class="barckground-cover-gradient"></div>
-
-
-<div class="top-bar">
-    <button class="menu-button" id="menuButton" onclick="openSidebar()">☰ Menu</button>
-    <button class="close-button" id="closeButton" onclick="closeSidebar()">X Close</button>
-</div>
-</div>
-
-
-<div class="sidebar" id="sidebar">
-    <ul>
-        <li><button onclick="showDialog()">About</button></li>
-    </ul>
-</div>
-
-
-<div class="content" id="content" onclick="closeSidebarIfOutside(event)">
-    <h1>Welcome to the Android WebView Offline Application</h1>
-</div>
-
-<dialog id="htmlDialog">
-    <h4>About The App</h4>
-    <p>This app is made with HTML CSS JavaScript and Android WebView. Works Offline.</p>
-    <div class="dialog-buttons">
-        <button onclick="closeDialog()">Close</button>
+<div class="app">
+  <header>
+    <div>
+      <h1>بهار</h1>
+      <small id="clock">...</small>
     </div>
-</dialog>
+    <button class="btn ghost" type="button" onclick="speakClock()">ساعت</button>
+  </header>
 
-<script src="script.js"></script>
+  <div class="tabs">
+    <button class="tab active" data-tab="main" onclick="switchTab('main')">دستیار</button>
+    <button class="tab" data-tab="notes" onclick="switchTab('notes')">یادداشت</button>
+    <button class="tab" data-tab="contacts" onclick="switchTab('contacts')">مخاطبین</button>
+    <button class="tab" data-tab="settings" onclick="switchTab('settings')">تنظیمات</button>
+  </div>
+
+  <section id="tab-main" class="card">
+    <div class="mic-wrap">
+      <button id="micBtn" type="button" onclick="toggleVoice()">🎤</button>
+      <div>
+        <div id="status" style="font-weight:700;">آماده شنیدن</div>
+        <div class="hint">«شماره بگیر بهار» • «اس‌ام‌اس بده به بهار سلام» • «یادداشت خرید نان»</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <input id="cmdInput" type="text" placeholder="دستور را بنویسید یا بگویید..." onkeydown="if(event.key==='Enter') runCommand()" />
+      <button class="btn" type="button" onclick="runCommand()">اجرا</button>
+    </div>
+
+    <div class="log" id="log">
+      <div class="msg bot">سلام! من <b>بهار</b> هستم. در تب <b>یادداشت</b> و <b>مخاطبین</b> می‌توانید لیست‌ها را مدیریت کنید یا با صدا دستور بدهید.</div>
+    </div>
+  </section>
+
+  <section id="tab-notes" class="card hidden">
+    <div class="row">
+      <input id="noteInput" type="text" placeholder="یادداشت جدید..." onkeydown="if(event.key==='Enter') addNote()" />
+      <button class="btn ok" type="button" onclick="addNote()">ثبت</button>
+    </div>
+    <div id="notesList"></div>
+  </section>
+
+  <section id="tab-contacts" class="card hidden">
+    <div class="row">
+      <input id="cName" type="text" placeholder="نام مخاطب" />
+      <input id="cPhone" type="tel" placeholder="شماره (مثلاً 0912...)" />
+      <button class="btn ok" type="button" onclick="addContact()">ثبت</button>
+    </div>
+    <div id="contactsList"></div>
+  </section>
+
+  <section id="tab-settings" class="card hidden">
+    <div class="hint">کلید هوش مصنوعی (اختیاری) فقط در حافظه محلی همین گوشی ذخیره می‌شود؛ در کد یا APK قرار ندهید.</div>
+    <div class="row">
+      <input id="apiKeyInput" type="password" placeholder="کلید Gemini (اختیاری)" />
+      <button class="btn ok" type="button" onclick="saveKey()">ذخیره</button>
+      <button class="btn danger" type="button" onclick="clearKey()">پاک</button>
+    </div>
+    <div id="keyStatus" class="hint"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const KEYS = { contacts:'bahar_contacts_v1', notes:'bahar_notes_v1', aiKey:'bahar_gemini_key_v1' };
+  let contacts = loadArray(KEYS.contacts);
+  let notes = loadArray(KEYS.notes);
+  let rec = null, listening = false;
+  const $ = (id) => document.getElementById(id);
+
+  function loadArray(k){ try{ const v=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(v)?v:[]; }catch{ return []; } }
+  function saveArray(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} }
+  function toEnDigits(s){ return String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+  function normName(s){ return String(s||'').replace(/[\u200c\s]+/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').toLowerCase().trim(); }
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function speak(t){ if(!('speechSynthesis' in window))return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(t||'')); u.lang='fa-IR'; speechSynthesis.speak(u); }catch{} }
+  function logMsg(html,who='bot'){ const d=document.createElement('div'); d.className=`msg ${who}`; d.innerHTML=html; $('log').appendChild(d); $('log').scrollTop=$('log').scrollHeight; }
+
+  function tick(){ const now=new Date(); $('clock').textContent=`${now.toLocaleDateString('fa-IR')} | ${now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}`; }
+  function speakClock(){ const t=new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}); const msg=`الان ساعت ${t} است.`; logMsg(esc(msg)); speak(msg); }
+
+  window.switchTab = (name) => {
+    ['main','notes','contacts','settings'].forEach(t=>{
+      $(`tab-${t}`).classList.toggle('hidden',t!==name);
+      document.querySelector(`.tab[data-tab="${t}"]`).classList.toggle('active',t===name);
+    });
+  };
+
+  window.openTel = (phone) => {
+    const clean = toEnDigits(phone).replace(/[^\d+]/g,'');
+    if(window.AndroidBridge && typeof window.AndroidBridge.callNumber==='function' && clean){ window.AndroidBridge.callNumber(clean); return; }
+    window.location.href = clean ? `tel:${clean}` : 'tel:';
+  };
+
+  window.openSms = (phone,body) => {
+    const clean = toEnDigits(phone).replace(/[^\d+]/g,'');
+    if(window.AndroidBridge && typeof window.AndroidBridge.openSms==='function'){ window.AndroidBridge.openSms(clean,body||''); return; }
+    window.location.href = `sms:${clean}${body?`?body=${encodeURIComponent(body)}`:''}`;
+  };
+
+  function findContact(text){
+    const nt = normName(text); if(!nt) return null;
+    return contacts.find(c=>{ const nc=normName(c.name); return nc && (nt.includes(nc)||nc.includes(nt)); }) || null;
+  }
+
+  function parseSms(raw){
+    const m = raw.match(/(?:اس\s*ام\s*اس|پیامک|پیام|sms)\s*(?:بده|بفرست|کن)?\s*(?:به|برای)?\s*([^\s:،]+)(?:\s*[:،-]?\s*(.*))?/i);
+    return m ? { name:(m[1]||'').trim(), body:(m[2]||'').trim() } : { name:'', body:'' };
+  }
+
+  function parseCall(raw){
+    const m = raw.match(/(?:شماره\s*بگیر|بگیر|زنگ\s*بزن|تماس\s*بگیر|تماس)\s*(?:به|با)?\s*(.+)?/i);
+    return (m && m[1] ? m[1] : '').trim();
+  }
+
+  window.runCommand = async (overrideText) => {
+    const raw = (typeof overrideText==='string'?overrideText:$('cmdInput').value).trim();
+    if(!raw) return;
+    if(typeof overrideText!=='string') $('cmdInput').value='';
+    logMsg(esc(raw),'user');
+
+    const norm = toEnDigits(raw);
+    const numMatch = norm.match(/\+?\d[\d\s\-]{4,}/);
+    const phoneFromText = numMatch ? numMatch[0].replace(/[\s\-]/g,'') : '';
+
+    if(/(?:اس\s*ام\s*اس|پیامک|پیام|sms)/i.test(norm)){
+      const p = parseSms(raw);
+      const c = findContact(p.name||raw);
+      const target = phoneFromText || (c?c.phone:'');
+      const label = c ? `${c.name} (${target})` : (target||p.name||'مخاطب');
+      logMsg(`باز کردن پیامک برای <b>${esc(label)}</b> — <a href="sms:${esc(target)}">پیامک</a>`);
+      speak(`پیامک برای ${c?c.name:label}`);
+      openSms(target,p.body);
+      return;
+    }
+
+    if(/(?:شماره\s*بگیر|زنگ|تماس)/i.test(norm)){
+      const targetName = parseCall(raw);
+      const c = findContact(targetName||raw);
+      const target = phoneFromText || (c?c.phone:'');
+      if(target){
+        const label = c ? `${c.name} (${target})` : target;
+        logMsg(`در حال شماره‌گیری <b>${esc(label)}</b> — <a href="tel:${esc(target)}">تماس</a>`);
+        speak(`در حال تماس با ${c?c.name:target}`);
+        openTel(target);
+      } else {
+        logMsg(`مخاطب «${esc(targetName||raw)}» پیدا نشد. شماره‌گیر باز شد: <a href="tel:">باز کردن</a>`);
+        openTel('');
+      }
+      return;
+    }
+
+    if(/^یادداشت/.test(norm)){
+      const body = norm.replace(/^یادداشت\s*:?\s*/,'').trim();
+      if(body){ notes.unshift({text:body,date:new Date().toLocaleDateString('fa-IR')}); saveArray(KEYS.notes,notes); renderNotes(); logMsg(`یادداشت شد: ${esc(body)}`); speak('یادداشت ذخیره شد'); }
+      return;
+    }
+
+    if(/ساعت|تاریخ/.test(norm)){ speakClock(); return; }
+
+    const aiKey = localStorage.getItem(KEYS.aiKey);
+    if(aiKey){
+      try{
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(aiKey)}`;
+        const r = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`کوتاه و فارسی جواب بده: ${raw}`}]}]})});
+        const j = await r.json();
+        const ans = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if(ans){ logMsg(esc(ans).replace(/\n/g,'<br>')); speak(ans.slice(0,220)); return; }
+      }catch{}
+    }
+
+    logMsg('بگو «شماره بگیر بهار»، «اس‌ام‌اس بده به بهار سلام» یا «یادداشت خرید».');
+  };
+
+  window.toggleVoice = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ $('status').textContent='تشخیص صدای وب در این محیط نیست.'; return; }
+    if(listening && rec){ rec.stop(); return; }
+    rec = new SR(); rec.lang='fa-IR'; rec.interimResults=false;
+    rec.onstart = () => { listening=true; $('micBtn').classList.add('listening'); $('status').textContent='گوش می‌دهم...'; };
+    rec.onresult = (e) => { const t=e.results?.[0]?.[0]?.transcript||''; $('cmdInput').value=t; runCommand(t); };
+    rec.onerror = () => { $('status').textContent='خطا یا مجوز میکروفون بسته است.'; };
+    rec.onend = () => { listening=false; $('micBtn').classList.remove('listening'); $('status').textContent='آماده شنیدن'; };
+    rec.start();
+  };
+
+  window.addNote = () => {
+    const text=$('noteInput').value.trim(); if(!text) return;
+    notes.unshift({text,date:new Date().toLocaleDateString('fa-IR')});
+    saveArray(KEYS.notes,notes); $('noteInput').value=''; renderNotes();
+  };
+  window.delNote = (i) => { notes.splice(i,1); saveArray(KEYS.notes,notes); renderNotes(); };
+  function renderNotes(){
+    const el=$('notesList');
+    if(!notes.length){ el.innerHTML='<div class="hint">یادداشتی ثبت نشده است.</div>'; return; }
+    el.innerHTML = notes.map((n,i)=>`
+      <div class="item">
+        <div><b>${esc(n.text)}</b> <span class="hint">${esc(n.date)}</span></div>
+        <div class="actions"><button class="danger" type="button" onclick="delNote(${i})">حذف</button></div>
+      </div>`).join('');
+  }
+
+  window.addContact = () => {
+    const name=$('cName').value.trim(), phone=toEnDigits($('cPhone').value).replace(/[^\d+]/g,'');
+    if(!name||!phone) return;
+    contacts.unshift({name,phone}); saveArray(KEYS.contacts,contacts);
+    $('cName').value=''; $('cPhone').value=''; renderContacts();
+  };
+  window.delContact = (i) => { contacts.splice(i,1); saveArray(KEYS.contacts,contacts); renderContacts(); };
+  function renderContacts(){
+    const el=$('contactsList');
+    if(!contacts.length){ el.innerHTML='<div class="hint">مخاطبی ثبت نشده است.</div>'; return; }
+    el.innerHTML = contacts.map((c,i)=>`
+      <div class="item">
+        <div><b>${esc(c.name)}</b> <span class="hint">${esc(c.phone)}</span></div>
+        <div class="actions">
+          <button class="ok" type="button" onclick="openTel('${esc(c.phone)}')">تماس</button>
+          <button class="ghost" type="button" onclick="openSms('${esc(c.phone)}','')">پیامک</button>
+          <button class="danger" type="button" onclick="delContact(${i})">حذف</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function refreshKey(){ $('keyStatus').textContent = localStorage.getItem(KEYS.aiKey) ? 'کلید روی این گوشی ذخیره شده است.' : 'کلیدی ثبت نشده است.'; }
+  window.saveKey = () => { const v=$('apiKeyInput').value.trim(); if(!v) return; localStorage.setItem(KEYS.aiKey,v); $('apiKeyInput').value=''; refreshKey(); };
+  window.clearKey = () => { localStorage.removeItem(KEYS.aiKey); refreshKey(); };
+
+  tick(); setInterval(tick,15000); renderNotes(); renderContacts(); refreshKey();
+})();
+</script>
 </body>
 </html>
